@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rune Dice - ลบบัญชี / Delete account</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif; line-height: 1.6; max-width: 40rem; margin: 0 auto; padding: 1rem 1.2rem 3rem; color: #1d2430; background: #f6f7f9; }
+  h1 { font-size: 1.5rem; }
+  button { font: inherit; font-weight: bold; padding: .6rem 1rem; border: 0; border-radius: .4rem; background: #b3261e; color: #fff; cursor: pointer; }
+  button:disabled { background: #9aa3af; cursor: default; }
+  #msg { font-weight: bold; min-height: 1.6em; }
+  .en { color: #5a6475; }
+  a { color: #1b5fb8; }
+</style>
+</head>
+<body>
+<h1>ลบบัญชี Rune Dice และเซฟ<br><span class="en">Delete your Rune Dice account and save</span></h1>
+<p>สำหรับผู้เล่นที่ล็อกอินด้วย Google หน้านี้จะลบ <b>เซฟบนเซิร์ฟเวอร์</b> และ <b>บัญชี Rune Dice</b> (ชื่อ อีเมล ลิงก์รูปโปรไฟล์) ทันที และเอาคืนไม่ได้ บัญชี Google ของคุณไม่ถูกลบ และเซฟที่อยู่ในเครื่องจะยังอยู่จนกว่าคุณจะลบเกม</p>
+<p class="en">For players signed in with Google. This deletes <b>the save on the server</b> and <b>your Rune Dice account</b> (name, email, profile picture link) at once; it cannot be undone. Your Google account is not deleted, and a save on your device stays until you remove the game.</p>
+<p><label><input type="checkbox" id="sure"> เข้าใจแล้ว ลบถาวร / I understand, delete it for good</label></p>
+<p><button id="go" disabled>ล็อกอิน Google แล้วลบ / Sign in with Google and delete</button></p>
+<p id="msg" role="status"></p>
+<p>ล็อกอินไม่ได้ / Cannot sign in? <a href="mailto:sixrune.studio@gmail.com">sixrune.studio@gmail.com</a> &middot; <a href="privacy.html">นโยบายความเป็นส่วนตัว / Privacy policy</a></p>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, deleteUser } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+const project = 'rune-dice-game';
+const auth = initializeAuth(initializeApp({ apiKey: 'AIzaSyBj6uE8v0Oc2U1XbaumcnD6zNwhdDyxnMc', authDomain: 'rune-dice-game.firebaseapp.com', projectId: project, appId: '1:110245429101:web:6b57a6e52461364274a464' }),
+  { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+const go = document.getElementById('go'), sure = document.getElementById('sure'), msg = document.getElementById('msg');
+sure.onchange = () => { go.disabled = !sure.checked; };
+go.onclick = async () => {
+  go.disabled = true;
+  msg.textContent = '...';
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const { user } = await signInWithPopup(auth, provider);
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/' + project + '/databases/(default)/documents/saves/' + encodeURIComponent(user.uid),
+      { method: 'DELETE', headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+    if (!r.ok && r.status !== 404) throw new Error('save ' + r.status);
+    for (const doc of ['arena', 'arena_team', 'players']) { // what other players can see; refused = it does not exist yet
+      await fetch('https://firestore.googleapis.com/v1/projects/' + project + '/databases/(default)/documents/' + doc + '/' + encodeURIComponent(user.uid),
+        { method: 'DELETE', headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+    }
+    const docs = 'projects/' + project + '/databases/(default)/documents'; // the arena fights others started against him
+    await fetch('https://firestore.googleapis.com/v1/' + docs + ':commit', { method: 'POST', headers: { Authorization: 'Bearer ' + await user.getIdToken() },
+      body: JSON.stringify({ writes: Array.from({ length: 59 }, (_, i) => ({ delete: docs + '/arena_log/' + user.uid + '_' + (i + 1) })) }) });
+    await deleteUser(user);
+    msg.textContent = 'ลบบัญชีและเซฟบนเซิร์ฟเวอร์แล้ว / Your account and save were deleted.';
+    sure.checked = false;
+  } catch (e) {
+    msg.textContent = 'ยังไม่สำเร็จ ลองใหม่อีกครั้ง / It did not work, please try again. (' + (e.code || e.message) + ')';
+    go.disabled = !sure.checked;
+  }
+};
+</script>
+</body>
+</html>
