@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Rune Dice</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #121c14;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<script>/* sound on web (user 2026-12-05): keep every AudioContext; on the first tap/click/key resume it and ask iOS for media playback so the silent switch does not mute the game */(function(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var list=[];var W=function(o){var c=o===undefined?new AC():new AC(o);list.push(c);return c;};W.prototype=AC.prototype;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}for(var i=0;i<list.length;i++){if(list[i].state!=='running'){list[i].resume();}}}['pointerdown','touchend','mousedown','keydown'].forEach(function(e){window.addEventListener(e,unlock,true);});})();</script><script>/* stale web cache (2026-12-14): an old service worker from the PWA days can keep serving an old build; remove every one and its caches, then reload once */(function(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;Promise.all(rs.map(function(r){return r.unregister();})).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n);}));}):null;}).then(function(){if(!sessionStorage.getItem('swfix')){sessionStorage.setItem('swfix','1');location.reload();}});});})();</script><script>/* Every frame the engine asks the graphics card two things (scissor test on? which framebuffer?) and the page waits for the answer, about a tenth of the frame time. Both are set by the engine itself, so remember them and answer at once */(function(){if(!window.WebGL2RenderingContext)return;var P=WebGL2RenderingContext.prototype,en=P.enable,di=P.disable,bf=P.bindFramebuffer,df=P.deleteFramebuffer,gp=P.getParameter;P.enable=function(c){if(c===3089)this._sc=true;return en.call(this,c);};P.disable=function(c){if(c===3089)this._sc=false;return di.call(this,c);};P.bindFramebuffer=function(t,f){if(t===36160||t===36009)this._fb=f||null;return bf.call(this,t,f);};P.deleteFramebuffer=function(f){if(f&&this._fb===f)this._fb=null;return df.call(this,f);};P.getParameter=function(n){if(n===3089&&this._sc!==undefined)return this._sc;if(n===36006&&this._fb!==undefined)return this._fb;return gp.call(this,n);};})();</script><script>/* ?fps in the address: a small read-out to test lag on a real tablet (frames per second, longest wait in the last 3 s, tap to next picture) */(function(){if(location.search.indexOf('fps')<0)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:4px;z-index:99;font:14px monospace;color:#0f0;background:#000a;padding:3px 6px;pointer-events:none;white-space:pre';var f=[],tap=0,tl=0,tm=0,last=0;function go(t){requestAnimationFrame(go);var n=performance.now();if(tap){tl=n-tap;tm=Math.max(tm,tl);tap=0;}f.push(n);while(f.length&&n-f[0]>3000)f.shift();if(n-last>500&&f.length>2){last=n;var m=0;for(var i=1;i<f.length;i++)m=Math.max(m,f[i]-f[i-1]);var c=document.querySelector('canvas');d.textContent='fps '+((f.length-1)*1000/(n-f[0])).toFixed(0)+'\nlongest '+m.toFixed(0)+' ms\ntap '+tl.toFixed(0)+' / worst '+tm.toFixed(0)+' ms\n'+(c?c.width+'x'+c.height:'');}}window.addEventListener('pointerdown',function(e){tap=performance.now();},true);window.addEventListener('load',function(){document.body.appendChild(d);go(0);});})();</script>
+	<style>
+#status{background:#000!important;display:block!important}
+html,body{position:fixed!important;top:0;left:0;width:100%!important;height:100%!important;overflow:hidden!important}
+body>input,body>textarea{position:fixed!important;top:0!important;left:0!important}
+#status-splash{position:absolute!important;margin:0!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:50% 70%!important;image-rendering:auto!important}
+#status-progress{bottom:auto!important;right:auto!important;margin:0!important;height:10px;appearance:none;-webkit-appearance:none;border:2px solid #08060c;background:#182633;box-shadow:0 0 0 2px #cf8b31;z-index:2}
+#status-progress::-webkit-progress-bar{background:#182633}
+#status-progress::-webkit-progress-value{background:#f6c44a}
+#status-progress::-moz-progress-bar{background:#f6c44a}
+#rd-load,#rd-ver{position:absolute;z-index:2;color:#f4ecd6;font:bold 14px sans-serif;text-shadow:0 0 3px #08060c,0 1px 2px #08060c,0 0 6px #08060c;white-space:nowrap}
+#rd-ver{font-size:12px}
+</style><script>
+(function(){ // the pictures are made for a screen 1080 high: a phone of 1290 only got hot drawing them larger (owner 2026-12-24)
+var d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(!d||!d.get||!('ontouchstart' in window))return;
+Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){var r=d.get.call(window)||1,m=Math.min(screen.width,screen.height);return m>0?Math.min(r,Math.max(1,1080.001/m)):r}});
+})();
+window.__rdFps=60;(function(){ // frames per second (Quality in the game sets __rdFps, 0 = every one the screen has): a frame too many is left out here, so the processor sleeps. Engine.max_fps on the web waits in a loop at full power (12-24)
+var R=window.requestAnimationFrame.bind(window),due=0,ran=-1;
+window.requestAnimationFrame=function(cb){return R(function f(t){var n=window.__rdFps;if(n>0&&t!==ran){var s=1000/n;if(due-t>2*s)due=t;if(t<due-3){R(f);return}due=Math.max(due+s,t);ran=t}cb(t)})};
+})();
+(function(){ // memory note: the engine's memory (it only grows) + pictures, kept every 4 s; a page the browser closed by itself leaves no goodbye, so the next start knows (?fps shows both)
+var mem=null,K='rdMem',last=null,now={};function grab(r){try{var e=(r.instance||r).exports;for(var k in e)if(e[k] instanceof WebAssembly.Memory)mem=e[k]}catch(x){}return r}
+['instantiate','instantiateStreaming'].forEach(function(n){var o=WebAssembly[n];if(o)WebAssembly[n]=function(){return o.apply(this,arguments).then(grab)}});
+try{last=JSON.parse(localStorage.getItem(K)||'null')}catch(x){}
+if(last&&!last.bye&&!last.hid)try{localStorage.setItem(K+'Died',JSON.stringify(last))}catch(x){}
+var died=null;try{died=JSON.parse(localStorage.getItem(K+'Died')||'null')}catch(x){}
+var t0=Date.now();function put(x){for(var k in x)now[k]=x[k];try{localStorage.setItem(K,JSON.stringify(now))}catch(e){}}
+function line(m){return 'engine '+m.e+' MB + pictures '+m.v+' MB, '+m.min+' min, '+m.at}
+var d=null;if(location.search.indexOf('fps')>=0)addEventListener('load',function(){d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;font:14px monospace;color:#0f0;background:#000a;padding:3px 6px;pointer-events:none;white-space:pre';document.body.appendChild(d)});
+window.__rdMem=function(v,at){put({e:mem?Math.round(mem.buffer.byteLength/1048576):0,v:v,at:at,min:Math.round((Date.now()-t0)/60000),bye:0,hid:document.hidden?1:0,when:new Date().toLocaleString()});if(d)d.textContent=line(now)+(died?'\nclosed by the browser '+died.when+': '+line(died):'')};
+addEventListener('pagehide',function(){put({bye:1})});document.addEventListener('visibilitychange',function(){put({hid:document.hidden?1:0})});
+})();
+window.__rdBuild="2026-12-26 15:14";window.__rdLatest='';window.__rdApp='';
+if(/Android/i.test(navigator.userAgent))fetch('app.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.file)window.__rdApp=JSON.stringify(j)}).catch(function(){});
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.build)window.__rdLatest=j.build}).catch(function(){});
+(function(){ // phone keyboard: Godot reads innerWidth / innerHeight for its canvas, so they stay put while a text box is open
+var dw=Object.getOwnPropertyDescriptor(window,'innerWidth'),dh=Object.getOwnPropertyDescriptor(window,'innerHeight');if(!dw||!dh||!dw.get||!dh.get||!('ontouchstart' in window))return;
+var W=function(){return dw.get.call(window)},H=function(){return dh.get.call(window)},hold=null,off=0,lastW=W(),lastH=H();window.__rdField=-1;
+function box(e){return e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA')}
+function check(){if(hold&&Math.abs(W()-hold[0])>hold[0]*0.15)end();if(hold&&off&&(H()>=hold[1]*0.97||Date.now()-off>800))end();if(!hold){lastW=W();lastH=H();}return hold}
+function end(){hold=null;off=0;slide()}
+function slide(){var c=document.getElementById('canvas');if(!c)return;if(window.scrollY||window.scrollX)window.scrollTo(0,0);var y=0;if(hold&&(off||window.__rdField<0))return;if(hold){var v=window.visualViewport,b=Math.min(H(),v?v.offsetTop+v.height:1e9);y=Math.max(0,Math.min(hold[1]-b,window.__rdField*hold[1]+10-b));}
+c.style.transform=y>0?'translateY('+-y+'px)':'';}
+window.__rdSlide=slide;
+window.__rdTap=function(e){ // a tap inside the open text box: keep the keyboard, Godot only moves the caret
+var b=window.__rdBox,t=e.changedTouches&&e.changedTouches[0],c=document.getElementById('canvas');if(!hold||off||!b||!t||!c||!box(document.activeElement))return false;
+var r=c.getBoundingClientRect(),x=t.clientX-r.left,y=t.clientY-r.top,m=8;return x>=b[0]*r.width-m&&x<=b[2]*r.width+m&&y>=b[1]*r.height-m&&y<=b[3]*r.height+m;};
+Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return check()?hold[0]:W()}});
+Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return check()?hold[1]:H()}});
+addEventListener('focusin',function(e){if(box(e.target)){off=0;if(!hold)hold=[lastW,lastH];slide()}});
+addEventListener('focusout',function(e){if(box(e.target)&&hold){off=Date.now();setTimeout(function(){if(off)check()},850)}});
+addEventListener('resize',slide);addEventListener('scroll',slide);if(window.visualViewport){visualViewport.addEventListener('resize',slide);visualViewport.addEventListener('scroll',slide);}
+})();
+window.__rdCloud=(function(){ // Google sign-in (CloudBridge): browsers open a window only straight from a tap, so the page watches for the finger lifting on the game's button
+var V='https://www.gstatic.com/firebasejs/13.5.1/',box=null,conf=null,kit=null,loading=null,busy=false,out='';
+function load(){if(!loading)loading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js')]).then(function(m){var a=m[1];
+kit={a:a,auth:a.initializeAuth(m[0].initializeApp(conf),{persistence:a.inMemoryPersistence,popupRedirectResolver:a.browserPopupRedirectResolver})};}).catch(function(e){loading=null;throw e});return loading}
+function fail(e){var c=String(e&&e.code||'');busy=false;out=JSON.stringify({error:/popup-closed|cancelled/.test(c)?'closed':/popup-blocked/.test(c)?'blocked':/unauthorized-domain/.test(c)?'domain':/network/.test(c)||!navigator.onLine?'offline':'error'});if(window.console)console.warn('sign-in',c||e)}
+function open(){var p=new kit.a.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+kit.a.signInWithPopup(kit.auth,p).then(function(r){busy=false;out=JSON.stringify({uid:r.user.uid,refresh:r.user.refreshToken,name:r.user.displayName||''});return kit.a.signOut(kit.auth)}).catch(fail)}
+function login(){if(busy||out)return;if(!conf)return;busy=true;if(kit)open();else load().then(open).catch(fail)}
+function hit(e){if(!box)return false;var t=e.changedTouches?e.changedTouches[0]:e,c=document.getElementById('canvas');if(!t||!c)return false;
+var r=c.getBoundingClientRect(),x=(t.clientX-r.left)/r.width,y=(t.clientY-r.top)/r.height;return x>=box[0]&&x<=box[2]&&y>=box[1]&&y<=box[3]}
+function tap(e){if(hit(e))login()}
+addEventListener('touchend',tap,true);addEventListener('mouseup',tap,true);
+return {hit:hit,arm:function(b,c){conf=c;box=b[2]>b[0]?b:null;if(box)load().catch(function(){})},login:login,take:function(){var o=out;out='';return o}};})();
+(function(){ // Android browser: full screen without the address bar. Chrome allows it only when the finger lifts, not when it lands (user 2026-12-17)
+if(!/Android/i.test(navigator.userAgent)||!document.fullscreenEnabled)return;var want=true;
+function back(){if(!document.fullscreenElement)want=true} // another tab or the Google window ended it: ask again at the next tap; leaving it by hand is respected
+addEventListener('focus',back);document.addEventListener('visibilitychange',function(){if(!document.hidden)back()});
+addEventListener('touchend',function(e){var c=document.getElementById('canvas');if(!want||document.fullscreenElement||!c||document.getElementById('status')||window.__rdCloud.hit(e))return;
+c.requestFullscreen({navigationUI:'hide'}).then(function(){want=false;if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){})},true);})();
+document.addEventListener('DOMContentLoaded',function(){
+var s=document.getElementById('status'),i=document.getElementById('status-splash'),p=document.getElementById('status-progress');if(!s||!i||!p)return;
+var l=document.createElement('div');l.id='rd-load';var v=document.createElement('div');v.id='rd-ver';v.textContent="v0.8.2-beta \u00b7 Build 2026-12-26 15:14";s.appendChild(l);s.appendChild(v);
+var th=/^th/i.test(navigator.language||'');
+function lay(){if(!s.isConnected)return;var d=window.devicePixelRatio||1,W=innerWidth,H=innerHeight,w=W,h=H;
+h=Math.min(H,W*5/6);
+var y=(H-h)/2;i.style.left='0';i.style.top=y+'px';i.style.width=w+'px';i.style.height=h+'px';
+var pw=w*0.48,px=(w-pw)/2;p.style.width=pw+'px';p.style.left=px+'px';p.style.top=(y+h*0.88)+'px';
+l.style.left=px+'px';l.style.top=(y+h*0.88-24)+'px';v.style.left='10px';v.style.top=(y+h-22)+'px';}
+function tick(){if(!s.isConnected)return;var a=p.hasAttribute('value')&&p.max>0?Math.min(100,Math.floor(p.value*100/p.max)):0;
+l.textContent=(th?'\u0e01\u0e33\u0e25\u0e31\u0e07\u0e42\u0e2b\u0e25\u0e14 ':'Loading ')+a+'%';l.style.display=p.style.display==='none'?'none':'';setTimeout(tick,100);}
+addEventListener('resize',lay);lay();tick();});
+</script><script>/* The game data in 11 parts: four lanes, each part up to four tries; st = the loader's counter for the bar.
+The parts are handed to the browser as blobs (it keeps them outside the page's memory) and the game reads what it needs from them, 512 kB at a time
+(build_stamp.py JS_PATCH): 200 MB less for a phone, 2026-12-24. A browser that cannot read a blob at once gets everything in one buffer as before. */
+window.__rdParts={name:"index.202612261518.pck",n:11,size:268282408,each:25165824,load:function(st){var P=this,next=0,lazy=P.can(),out=lazy?null:new Uint8Array(P.size),blobs=[];
+function one(i,tries){var at=i*P.each,end=Math.min(P.size,at+P.each),p=at,got=[];
+return fetch(P.name+'.'+i).then(function(r){if(!r.ok)throw new Error('part '+i+': '+r.status);var rd=r.body.getReader();
+return (function go(){return rd.read().then(function(x){if(x.done)return;if(p+x.value.length>end)throw new Error('part '+i+' too long');if(lazy)got.push(x.value);else out.set(x.value,p);p+=x.value.length;st.loaded+=x.value.length;return go()})})()})
+.then(function(){if(p!==end)throw new Error('part '+i+' too short');if(lazy)blobs[i]=new Blob(got);got=[]})
+.catch(function(e){got=[];st.loaded-=p-at;if(tries<=1)throw e;return new Promise(function(ok){setTimeout(ok,1000)}).then(function(){return one(i,tries-1)})})}
+function lane(){return next>=P.n?Promise.resolve():one(next++,4).then(lane)}
+return Promise.all([lane(),lane(),lane(),lane()]).then(function(){st.done=true;return lazy?P.file(blobs):out.buffer})},
+get:function(url,range){var x=new XMLHttpRequest();x.open('GET',url,false);x.overrideMimeType('text/plain; charset=x-user-defined');if(range)x.setRequestHeader('Range','bytes='+range);x.send();
+if(x.status!==200&&x.status!==206&&x.status!==0)throw new Error('status '+x.status);var t=x.responseText,n=t.length,b=new Uint8Array(n);for(var i=0;i<n;i++)b[i]=t.charCodeAt(i)&255;return b},
+slice:function(blob,a,b){var u=URL.createObjectURL(blob.slice(a,b));try{return this.get(u)}finally{URL.revokeObjectURL(u)}},
+can:function(){try{if(location.search.indexOf('whole')>=0)return false;var b=this.slice(new Blob([new Uint8Array([9,0,128,255,13,10,200])]),1,7);return b.length===6&&[0,128,255,13,10,200].every(function(v,i){return b[i]===v})}catch(e){return false}},
+file:function(blobs){var P=this,B=524288,keep=new Map(),io=window.__rdIO={reads:0,ms:0,net:0};
+function block(k){var b=keep.get(k);if(b){keep.delete(k);keep.set(k,b);return b}
+var t0=performance.now(),at=k*B,want=Math.min(B,P.size-at),i=Math.floor(at/P.each),a=at-i*P.each,err=null;
+for(var n=0;n<4&&!b;n++)try{b=n%2?(io.net++,P.get(P.name+'.'+i,a+'-'+(a+want-1))):P.slice(blobs[i],a,a+want);if(b.length>want)b=b.slice(a,a+want);if(b.length!==want){err='length '+b.length;b=null}}catch(e){err=e;b=null}
+if(!b){console.error('game data',k,err);throw err}
+io.reads++;io.ms+=performance.now()-t0;keep.set(k,b);if(keep.size>8)keep.delete(keep.keys().next().value);return b}
+return {size:P.size,rdRead:function(to,ofs,len,pos){len=Math.max(0,Math.min(len,P.size-pos));for(var d=0;d<len;){var k=Math.floor((pos+d)/B),b=block(k),s=pos+d-k*B,m=Math.min(len-d,b.length-s);to.set(b.subarray(s,s+m),ofs+d);d+=m}return len}}}};
+</script></head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="loading.jpg" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"mainPack":"index.202612261518.pck","args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.202612261518.pck":268282408,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
